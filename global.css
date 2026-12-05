@@ -1802,14 +1802,14 @@ html:not(.disable) {
 	}
 
 	/* .ss-image-link {
-	rotate: 0deg;
-	transition: 0.25s rotate;
-
-	&:hover {
-		rotate: 1.1deg;
+		rotate: 0deg;
 		transition: 0.25s rotate;
-	}
-} */
+
+		&:hover {
+			rotate: 1.1deg;
+			transition: 0.25s rotate;
+		}
+	} */
 
 	.ss-image-link:has(img) {
 		transition: 0.25s transform;
@@ -1827,6 +1827,10 @@ html:not(.disable) {
 			transform: scale(0.95) !important;
 			transition: 0.25s transform;
 		}
+	}
+
+	&:has(.latestNewsletter) .ss-image-link img {
+		max-height: 300px;
 	}
 
 	.homepage-stickers {
