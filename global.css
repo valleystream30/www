@@ -3467,4 +3467,10 @@ html:not(.disable) {
 			opacity: 0.5;
 		}
 	}
+
+	.pdf-container:has(
+		iframe[src="https://docs.google.com/gview?url=https%3A%2F%2Ffiles.smartsites.parentsquare.com%2F4790%2F&embedded=true"]
+	) {
+		display: none;
+	}
 }
