@@ -961,8 +961,8 @@ if (params.has('disable')) {
                                     };
                                     break;
                                 case 'tabbedElements': {
-                                    var tabs = Array.from(section.querySelectorAll('.ss-tab')).filter(tab => tab.closest('section.customElement.tabbedElements') === section);
-                                    var allTabsTargetElements = [];
+                                    const tabs = Array.from(section.querySelectorAll('.ss-tab')).filter(tab => tab.closest('section.customElement.tabbedElements') === section);
+                                    const allTabsTargetElements = [];
                                     const getTabTargetElements = tab => {
                                         try {
                                             return document.querySelectorAll(('.' + document.getElementById(tab.getAttribute('aria-controls')).innerText.trim()).replaceAll('..', '.'));
@@ -989,7 +989,7 @@ if (params.has('disable')) {
                                         var targetElements = [];
                                         targetElements = getTabTargetElements(tab);
                                         // console.log(('.' + document.getElementById(tab.getAttribute('aria-controls')).innerText.trim()).replaceAll('..', '.'), targetElements)
-                                        allTabsTargetElements = allTabsTargetElements.concat(Array.from(targetElements));
+                                        allTabsTargetElements.push(...targetElements);
                                         if (targetElements.length) document.getElementById(tab.getAttribute('aria-controls')).style.display = 'none';
                                         for (var targetElement of targetElements) {
                                             if (targetElement.classList.contains('customElement')) {
@@ -1000,7 +1000,7 @@ if (params.has('disable')) {
                                         };
                                         tab.addEventListener('click', (event) => {
                                             for (var el of allTabsTargetElements) deactivateElement(el);
-                                            var targetElements = getTabTargetElements(event.target);
+                                            var targetElements = getTabTargetElements(event.currentTarget);
                                             // console.log('to', targetElements)
                                             for (var targetElement of targetElements) {
                                                 if (targetElement.classList.contains('customElement')) {
@@ -1013,7 +1013,7 @@ if (params.has('disable')) {
                                         tab.addEventListener('keydown', (event) => {
                                             if (event.key === 'Enter' || event.key === ' ') {
                                                 event.preventDefault();
-                                                tab.click();
+                                                event.currentTarget.click();
                                             };
                                         });
                                     };
