@@ -59,7 +59,7 @@ export default {
         } catch (error) {
             console.error(error);
             console.error('The district website is temporarily unavailable. Please try again shortly.');
-            return new Response('The district website is temporarily unavailable. Please try again shortly.', {
+            return new Response(`The district website is temporarily unavailable. Please try again shortly.\n\n\n\n\n\nError: ${error.message}`, {
                 status: 503,
                 headers: {
                     'Content-Type': 'text/plain; charset=utf-8',
@@ -76,7 +76,7 @@ export default {
             console.error(upstream.status);
             console.error(upstream.statusText);
             console.error('The district website is temporarily unavailable. Please try again shortly.');
-            return new Response('The district website is temporarily unavailable. Please try again shortly.', {
+            return new Response(`The district website is temporarily unavailable. Please try again shortly.\n\n\n\n\n\nError: ${upstream.statusText}`, {
                 status: 503,
                 headers: {
                     'Content-Type': 'text/plain; charset=utf-8',
