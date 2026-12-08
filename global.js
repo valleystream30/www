@@ -918,9 +918,11 @@ if (params.has('disable')) {
                                             });
                                         };
                                     } else {
+                                        var firstOriginTitle = null;
                                         var linksWithSubLinks = {};
                                         for (var container of Array.from(section.querySelectorAll('.stack-link-container:has(a)')).filter(link => link.innerText.includes('->'))) {
                                             const originTitle = container.innerText.split('->')[0].trim();
+                                            if (firstOriginTitle === null) firstOriginTitle = originTitle;
                                             if (linksWithSubLinks[originTitle]) {
                                                 container.querySelector('a').innerText = container.innerText.split('->')[1].trim();
                                                 linksWithSubLinks[originTitle].subLinks.push(container);
@@ -931,6 +933,15 @@ if (params.has('disable')) {
                                                     subLinks: [],
                                                 };
                                                 container.querySelector('a').innerText = originTitle;
+                                            };
+                                        };
+                                        if (section.classList.contains('jobsFeed')) {
+                                            const recruitFrontJobs = await fetch('https://api.schoolfront.com/JSON/jobfeed?type=external&dist=C4BD3E6A-2214-44B1-B242-0565197F6DB0').then(res => res.json());
+                                            for (var job of recruitFrontJobs) {
+                                                var newMainNode = linksWithSubLinks[firstOriginTitle].element.cloneNode(true);
+                                                newMainNode.querySelector('a').href = job.JobPostingURL;
+                                                newMainNode.querySelector('a').innerText = job.JobTitle;
+                                                linksWithSubLinks[firstOriginTitle].subLinks.push(newMainNode);
                                             };
                                         };
                                         for (let linksWithSubLink of Object.keys(linksWithSubLinks)) {

@@ -2006,7 +2006,7 @@ html:not(.disable) {
 				display: flex;
 				flex-direction: column;
 				gap: 15px;
-				padding: 20px 30px 20px 10px;
+				padding: 15px 30px 15px 10px;
 
 				* {
 					color: #fff !important;
