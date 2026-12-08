@@ -57,6 +57,8 @@ export default {
                 }
             });
         } catch (error) {
+            console.error(error);
+            console.error('The district website is temporarily unavailable. Please try again shortly.');
             return new Response('The district website is temporarily unavailable. Please try again shortly.', {
                 status: 503,
                 headers: {
@@ -70,13 +72,18 @@ export default {
             url.hostname = 'cdn.valleystream30.com';
             return Response.redirect(url.toString(), 302);
         }
-        if ((upstream.status === 520) || (upstream.status === 521) || (upstream.status === 522) || (upstream.status === 523) || (upstream.status === 524) || (upstream.status === 525) || (upstream.status === 526)) return new Response('The district website is temporarily unavailable. Please try again shortly.', {
-            status: 503,
-            headers: {
-                'Content-Type': 'text/plain; charset=utf-8',
-                'Retry-After': '30'
-            }
-        });
+        if ((upstream.status === 520) || (upstream.status === 521) || (upstream.status === 522) || (upstream.status === 523) || (upstream.status === 524) || (upstream.status === 525) || (upstream.status === 526)) {
+            console.error(upstream.status);
+            console.error(upstream.statusText);
+            console.error('The district website is temporarily unavailable. Please try again shortly.');
+            return new Response('The district website is temporarily unavailable. Please try again shortly.', {
+                status: 503,
+                headers: {
+                    'Content-Type': 'text/plain; charset=utf-8',
+                    'Retry-After': '30'
+                }
+            });
+        }
         if ((upstream.status >= 300) && (upstream.status < 400)) return upstream;
         // const upstreamURL = new URL(upstream.url);
         // if (upstreamURL.pathname.slice(1).includes('/')) return Response.redirect(`${request.url.replace(/https?:\/\/(www\.)?valleystream30\.com(.*)/, 'https://$1valleystream30.com')}/${upstreamURL.pathname.slice(1).replace(/\//g, '-'), 301}`);
