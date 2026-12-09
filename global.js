@@ -1463,17 +1463,17 @@ if (params.has('disable')) {
                 while (true) {
                     for (const slide of firstSection.querySelectorAll('.spotlight-slide')) {
                         if (window.innerWidth <= 1000) {
-                            slide.style.height = `calc(100svh - ${header.clientHeight + document.querySelector('.spotlight-nav-container').clientHeight}px)`;
+                            slide.style.height = `calc(100vh - ${header.clientHeight + document.querySelector('.spotlight-nav-container').clientHeight}px)`;
                         } else if (window.innerWidth > 1300) {
                             const hasMatrix = document.querySelector('.stack_sort_area > * + section')?.classList.contains('ss-icon-matrix');
                             const base = hasMatrix ? header.clientHeight + document.querySelector('.stack_sort_area').children[1].clientHeight : header.clientHeight + document.querySelector('.spotlight-nav-container').clientHeight;
-                            slide.style.height = `calc(100svh - ${base}px)`;
-                            document.querySelector('.spotlight-wrapper').style.height = `calc(100svh - ${base}px)`;
+                            slide.style.height = `calc(100vh - ${base}px)`;
+                            document.querySelector('.spotlight-wrapper').style.height = `calc(100vh - ${base}px)`;
                         } else {
                             const hasMatrix = document.querySelector('.stack_sort_area > * + section')?.classList.contains('ss-icon-matrix');
                             const base = hasMatrix ? header.clientHeight + document.querySelector('.stack_sort_area').children[1].clientHeight : header.clientHeight + document.querySelector('.spotlight-nav-container').clientHeight;
-                            slide.style.minHeight = `calc(100svh - ${base}px)`;
-                            document.querySelector('.spotlight-wrapper').style.minHeight = `calc(100svh - ${base}px)`;
+                            slide.style.minHeight = `calc(100vh - ${base}px)`;
+                            document.querySelector('.spotlight-wrapper').style.minHeight = `calc(100vh - ${base}px)`;
                         };
                     };
                     if (firstSection.querySelector('.spotlight-slide')?.style.height || firstSection.querySelector('.spotlight-slide')?.style.minHeight) break;
@@ -1484,7 +1484,7 @@ if (params.has('disable')) {
                     const sizedImgs = document.querySelectorAll('.ss-image-link img[height]');
                     if (styledLinks.length === 3 || sizedImgs.length === 3) {
                         const section = document.querySelector('section:has(.ss-image-link[style]), section:has(.ss-image-link img[height])');
-                        if (section) section.style.padding = 'min(70px, 7svh) min(20px, 2vw)';
+                        if (section) section.style.padding = 'min(70px, 7vh) min(20px, 2vw)';
                         for (const el of document.querySelectorAll('.ss-image-link, .ss-image-link img')) {
                             el.style.width = '100%';
                             el.removeAttribute('height');
@@ -1556,12 +1556,282 @@ if (params.has('disable')) {
                         </div>
                     </div>`;
                     for (let i = 0; i < carouselInner.querySelectorAll('.locationSwitch p').length; i++) carouselInner.querySelectorAll('.locationSwitch p')[i].addEventListener('click', () => {
-                        const carouselInnerItems = carouselInner.querySelectorAll('.item');
-                        for (let j = 0; j < carouselInnerItems.length; j++) {
-                            carouselInnerItems[j].classList.remove('active');
-                            if (j === i) carouselInnerItems[j].classList.add('active');
-                        };
+                        carouselInner.querySelectorAll('.item').forEach(item => item.classList.remove('active'));
+                        carouselInner.querySelectorAll('.item')[i].classList.add('active');
                     });
+                };
+            } else if (pageTitle.includes('site map')) {
+                const pageBody = document.querySelector('.pageBody');
+                if (!pageBody) return;
+                const siteMapSearch = document.createElement('input');
+                siteMapSearch.type = 'text';
+                siteMapSearch.placeholder = 'Search site map...';
+                siteMapSearch.className = 'sitemap-search';
+                pageBody.prepend(siteMapSearch);
+                siteMapSearch.focus();
+                siteMapSearch.addEventListener('input', event => {
+                    const term = event.target.value.toLowerCase();
+                    document.querySelectorAll('.sitemap-block').forEach(block => {
+                        block.style.display = block.innerText.toLowerCase().includes(term) ? 'flex' : 'none';
+                    });
+                    const searchSiteButton = document.querySelector('.search-site-button');
+                    if (searchSiteButton) searchSiteButton.style.display = term ? 'block' : 'none';
+                });
+                const masonry = document.createElement('div');
+                masonry.className = 'sitemap-masonry desktop';
+                const mobileMasonry = document.createElement('div');
+                mobileMasonry.className = 'sitemap-masonry mobile';
+                const tabletMasonry = document.createElement('div');
+                tabletMasonry.className = 'sitemap-masonry tablet';
+                const col1 = document.createElement('div');
+                const col2 = document.createElement('div');
+                const col3 = document.createElement('div');
+                const tabletCol1 = document.createElement('div');
+                const tabletCol2 = document.createElement('div');
+                col1.className = col2.className = col3.className = 'sitemap-column';
+                tabletCol1.className = tabletCol2.className = 'sitemap-column';
+                const blocks = [];
+                function createBlock(block) {
+                    const link = block.querySelector('a');
+                    const newDiv = document.createElement('div');
+                    newDiv.className = 'sitemap-block';
+                    newDiv.innerHTML = `<a href="${link.href}">${link.innerText}</a>`;
+                    const subList = block.querySelector('ul');
+                    if (subList) {
+                        const leaves = Array.from(subList.children).filter(li => !li.querySelector('ul') || li.querySelector('ul a'));
+                        const branches = Array.from(subList.children).filter(li => li.querySelector('ul'));
+                        if (leaves.length) {
+                            newDiv.innerHTML += `<hr>`;
+                            for (const leaf of leaves) {
+                                const leafLink = leaf.querySelector('a');
+                                const subLink = document.createElement('a');
+                                subLink.className = 'sitemap-sublink';
+                                subLink.href = leafLink.href;
+                                subLink.innerText = leafLink.innerText;
+                                newDiv.appendChild(subLink);
+                            };
+                        };
+                        for (const branch of branches) createBlock(branch);
+                    };
+                    blocks.push({ name: link.innerText, element: newDiv });
+                };
+                document.querySelectorAll('.pageBody > ul > li').forEach(createBlock);
+                blocks.sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' })).forEach((blk, i) => {
+                    if ((i % 3) === 0) {
+                        col1.appendChild(blk.element);
+                    } else if ((i % 3) === 1) {
+                        col2.appendChild(blk.element);
+                    } else {
+                        col3.appendChild(blk.element);
+                    };
+                    if ((i % 2) === 0) {
+                        tabletCol1.appendChild(blk.element.cloneNode(true));
+                    } else {
+                        tabletCol2.appendChild(blk.element.cloneNode(true));
+                    };
+                    mobileMasonry.appendChild(blk.element.cloneNode(true));
+                });
+                masonry.append(col1, col2, col3);
+                tabletMasonry.append(tabletCol1, tabletCol2);
+                pageBody.append(masonry, mobileMasonry, tabletMasonry);
+                const oldList = pageBody.querySelector('.pageBody > ul');
+                if (oldList) oldList.remove();
+                const params = new URLSearchParams(window.location.search);
+                if (params.has('s')) {
+                    siteMapSearch.value = params.get('s');
+                    siteMapSearch.dispatchEvent(new Event('input'));
+                };
+                const searchSiteButton = document.createElement('button');
+                searchSiteButton.className = 'search-site-button btn btn-default';
+                searchSiteButton.innerHTML = 'Search Keyword<span aria-hidden="true" class="ss-button-icon"></span>';
+                searchSiteButton.style.display = siteMapSearch.value.trim() ? 'block' : 'none';
+                searchSiteButton.addEventListener('click', () => {
+                    const searchTerm = siteMapSearch.value.trim();
+                    if (!searchTerm) return;
+                    window.location.href = `${window.location.origin}/search?s=${encodeURIComponent(searchTerm)}`;
+                });
+                pageBody.appendChild(searchSiteButton);
+                return;
+            } else if (pageTitle.includes('search results')) {
+                const params = new URLSearchParams(window.location.search);
+                if (params.has('s')) {
+                    const field = document.getElementById('search_field');
+                    if (field) field.value = params.get('s');
+                    const btn = document.querySelector('.search-btn button');
+                    if (btn) btn.click();
+                };
+            } else if ((document.location.pathname === '/newsletters') || pageTitle.includes('newsletters')) {
+                document.querySelectorAll('main img').forEach(img => {
+                    img.style.height = '300px';
+                    img.style.aspectRatio = '765/990';
+                    img.style.borderRadius = '10px';
+                });
+                if (document.querySelector('main table:has(img)')) {
+                    const latestNewsletter = document.querySelector('main table:has(img)').querySelectorAll('td:has(img)')[document.querySelector('main table:has(img)').querySelectorAll('td:has(img)').length - 1];
+                    latestNewsletter?.classList.add('latestNewsletter');
+                };
+                document.querySelectorAll('.ss-component-header-title').forEach(heading => {
+                    heading.style.paddingBottom = '10px';
+                });
+            } else if ((document.location.pathname === '/registration') || pageTitle.includes('registration')) {
+                for (let el of document.querySelectorAll('p')) {
+                    if (el.innerText.includes('age calculator here')) {
+                        el.innerHTML = '';
+                        function ageString(startMonth, startDay, startYear, endMonth, endDay, endYear) {
+                            const startDate = new Date(Number(startYear), Number(startMonth) - 1, Number(startDay));
+                            const endDate = new Date(Number(endYear), Number(endMonth) - 1, Number(endDay));
+                            let years = endDate.getFullYear() - startDate.getFullYear();
+                            let months = endDate.getMonth() - startDate.getMonth();
+                            let days = endDate.getDate() - startDate.getDate();
+                            if (days < 0) {
+                                const prevMonth = new Date(endDate.getFullYear(), endDate.getMonth(), 0);
+                                days += prevMonth.getDate();
+                                months--;
+                            };
+                            if (months < 0) {
+                                months += 12;
+                                years--;
+                            };
+                            return `${years} years, ${months} months, and ${days} days old`;
+                        };
+                        const ageCalculator = document.createElement('form');
+                        ageCalculator.className = 'age-calculator';
+                        const monthInput = document.createElement('input');
+                        monthInput.type = 'number';
+                        monthInput.placeholder = 'Month';
+                        monthInput.min = '1';
+                        monthInput.max = '12';
+                        monthInput.required = true;
+                        ageCalculator.append(monthInput);
+                        const dayInput = document.createElement('input');
+                        dayInput.type = 'number';
+                        dayInput.placeholder = 'Day';
+                        dayInput.min = '1';
+                        dayInput.max = '31';
+                        dayInput.required = true;
+                        ageCalculator.append(dayInput);
+                        const yearInput = document.createElement('input');
+                        yearInput.type = 'number';
+                        yearInput.placeholder = 'Year';
+                        yearInput.min = '1900';
+                        yearInput.max = new Date().getFullYear();
+                        yearInput.required = true;
+                        ageCalculator.append(yearInput);
+                        const results = document.createElement('div');
+                        results.style.marginTop = '10px';
+                        results.style.fontWeight = 'bold';
+                        results.style.fontSize = '18px';
+                        results.innerText = 'Age Calculator';
+                        ageCalculator.append(results);
+                        el.appendChild(ageCalculator);
+                        monthInput.addEventListener('input', () => {
+                            if (monthInput.value === '') return;
+                            else if (Number(monthInput.value) < 1) monthInput.value = 1;
+                            else if (Number(monthInput.value) > 12) monthInput.value = 12;
+                            updateAgeCalculatorResults();
+                            if (String(Number(monthInput.value)).length === 2) dayInput.focus();
+                        });
+                        dayInput.addEventListener('input', () => {
+                            if (dayInput.value === '') return;
+                            else if (Number(dayInput.value) < 1) dayInput.value = 1;
+                            else if (Number(dayInput.value) > 31) dayInput.value = 31;
+                            updateAgeCalculatorResults();
+                            if (String(Number(dayInput.value)).length === 2) yearInput.focus();
+                        });
+                        yearInput.addEventListener('input', () => {
+                            if (yearInput.value === '') return;
+                            if (yearInput.value.length != 4) yearInput.value = String(Number(yearInput.value)).padStart(4, '0').slice(0, 4);
+                            if ((String(Number(yearInput.value)).length === 4) && (Number(yearInput.value) < 1900)) yearInput.value = 1900;
+                            if ((String(Number(yearInput.value)).length === 4) && (Number(yearInput.value) > new Date().getFullYear())) yearInput.value = new Date().getFullYear();
+                            if (String(Number(yearInput.value)).length === 4) {
+                                updateAgeCalculatorResults();
+                            } else {
+                                results.innerText = 'Invalid Date';
+                                results.classList.add('error');
+                            };
+                        });
+                        function updateAgeCalculatorResults() {
+                            if (!monthInput.value || !dayInput.value || !yearInput.value) {
+                                results.innerText = 'Invalid Date';
+                                results.classList.add('error');
+                                return;
+                            };
+                            const today = new Date();
+                            results.innerText = ageString(monthInput.value, dayInput.value, yearInput.value, today.getMonth() + 1, today.getDate(), today.getFullYear());
+                            results.classList.remove('error');
+                        };
+                        break;
+                    }
+                };
+                document.querySelectorAll('iframe').forEach(iframe => {
+                    iframe.style.height = 'max-content';
+                    iframe.style.aspectRatio = '1 / 0.6';
+                });
+            } else if (pageTitle.includes('clear stream avenue') || pageTitle.includes('forest road') || pageTitle.includes('shaw avenue')) {
+                const firstSection = document.querySelector('.stack_sort_area')?.children[1];
+                const secondSection = document.querySelector('.stack_sort_area')?.children[2];
+                if ((window.innerWidth >= 1400) && firstSection && secondSection && firstSection.querySelector('.spotlight-container') && secondSection.classList.contains('ss-icon-matrix')) {
+                    var schoolSpotlightContainer = document.createElement('div');
+                    schoolSpotlightContainer.className = 'school-spotlight-container';
+                    schoolSpotlightContainer.appendChild(firstSection);
+                    schoolSpotlightContainer.appendChild(secondSection);
+                    document.querySelector('.stack_sort_area').insertBefore(schoolSpotlightContainer, document.querySelector('.stack_sort_area').children[1]);
+                    const headerImgs = Array.from(document.querySelectorAll('header img')).filter(img => !img.complete);
+                    if (headerImgs.length) await Promise.all(headerImgs.map(img => new Promise(resolve => {
+                        img.onload = img.onerror = resolve;
+                    })));
+                    while (!header.hasAttribute('style')) await nextFrame();
+                    schoolSpotlightContainer.style.minHeight = `calc(100vh - ${header.getBoundingClientRect().height + (document.querySelector('.breadcrumb')?.getBoundingClientRect()?.height || 0) + document.querySelector('.stack_sort_area')?.children[0]?.getBoundingClientRect()?.height || 0}px)`;
+                    const zerothSection = document.querySelector('.stack_sort_area')?.children[0];
+                    if (zerothSection) {
+                        const map = document.createElement('iframe');
+                        map.classList = 'map';
+                        map.src = `https://maps.google.com/maps?q=${zerothSection.innerText.replaceAll(' ', '%20')}%20Valley%20Stream&t=h&z=14&ie=UTF8&iwloc=B&output=embed`;
+                        map.style.position = 'absolute';
+                        map.style.top = '0';
+                        map.style.left = '0';
+                        map.style.width = '100%';
+                        map.style.height = '100%';
+                        map.style.border = '0';
+                        map.setAttribute('allowfullscreen', '');
+                        map.setAttribute('loading', 'lazy');
+                        map.setAttribute('referrerpolicy', 'no-referrer-when-downgrade');
+                        firstSection.appendChild(map);
+                        var streetViewID = null;
+                        if (pageTitle.includes('clear stream avenue')) streetViewID = '!4v1786576831474!6m8!1m7!1soLFBMvq7_zj11paaPj6HJw!2m2!1d40.66777388399026!2d-73.71761766698346!3f352.8078211522897!4f1.748193650218127!5f0.7820865974627469';
+                        if (pageTitle.includes('forest road')) streetViewID = '!4v1786576719675!6m8!1m7!1sCeW_XH_O1xqj4YSuWymCvg!2m2!1d40.65697563021924!2d-73.71545126017608!3f254.80563004648556!4f-0.6121006860575875!5f0.7820865974627469';
+                        if (pageTitle.includes('shaw avenue')) streetViewID = '!4v1786576586537!6m8!1m7!1sWd9CkS4f3TMQEescM1srww!2m2!1d40.67196214185895!2d-73.71626139810955!3f71.27697467627694!4f-5.525659656377201!5f0.7820865974627469';
+                        if (streetViewID) {
+                            const streetView = document.createElement('iframe');
+                            streetView.classList = 'street-view';
+                            streetView.src = `https://www.google.com/maps/embed?pb=${streetViewID}`;
+                            streetView.style.position = 'absolute';
+                            streetView.style.top = '0';
+                            streetView.style.left = '0';
+                            streetView.style.width = '100%';
+                            streetView.style.height = '100%';
+                            streetView.style.border = '0';
+                            streetView.setAttribute('allowfullscreen', '');
+                            streetView.setAttribute('loading', 'lazy');
+                            streetView.setAttribute('referrerpolicy', 'no-referrer-when-downgrade');
+                            firstSection.appendChild(streetView);
+                        };
+                        if (firstSection.querySelector('h2')) {
+                            firstSection.querySelector('h2').innerHTML = `<i map aria-hidden="true" class="ss-icon ss-medium-icon ss-circle-icon fa fa-regular fa-map-location-dot" style="display: inline; font-size: 30px; margin-right: 2.5px;"></i> <i street-view aria-hidden="true" class="ss-icon ss-medium-icon ss-circle-icon fa fa-regular fa-street-view" style="display: inline; font-size: 30px; margin-right: 2.5px;"></i> ${firstSection.querySelector('h2').innerHTML}`;
+                            firstSection.querySelector('h2 [map]').style.cursor = 'pointer';
+                            firstSection.querySelector('h2 [map]').addEventListener('click', () => {
+                                firstSection.querySelector('.map')?.classList.toggle('active');
+                            });
+                            firstSection.querySelector('h2 [street-view]').style.cursor = 'pointer';
+                            firstSection.querySelector('h2 [street-view]').addEventListener('click', () => {
+                                firstSection.querySelector('.street-view')?.classList.toggle('active');
+                            });
+                            firstSection.addEventListener('mouseleave', () => {
+                                firstSection.querySelector('.map')?.classList.remove('active');
+                                firstSection.querySelector('.street-view')?.classList.remove('active');
+                            });
+                        };
+                    };
                 };
                 // if (document.querySelector('section.ss-calendar-events') && document.querySelector('section.ss-calendar-events .slick-slide')) {
                 //     const initials = (pageTitle.includes('clear stream avenue') ? 'CS' : (pageTitle.includes('forest road') ? 'FR' : (pageTitle.includes('shaw avenue') ? 'SA' : ''))).toLowerCase();
