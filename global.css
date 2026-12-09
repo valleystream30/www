@@ -1091,7 +1091,8 @@ html:not(.disable) {
 		):has(
 			.ss-component-content .ss-one-column .ss-component-column h3,
 			.ss-component-content .ss-one-column .ss-component-column span
-		):not(.ss-remove-pad) {
+		):not(.ss-remove-pad),
+	section.pageSection {
 		padding: min(20px, 5.5svh) 0 !important;
 
 		.ss-component-content
@@ -2776,6 +2777,10 @@ html:not(.disable) {
 		width: calc(100vw + 5px);
 		height: 101%;
 		background-color: #2480e5 !important;
+	}
+
+	.ss-component.ss-has-bg.pageSection:has(.ss-banner)::before {
+		opacity: 0.5 !important;
 	}
 
 	iframe,
